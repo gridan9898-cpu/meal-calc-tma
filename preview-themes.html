@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Сравнение цветовых гамм — Калькулятор блюд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --page-bg: #ECEEF2;
+      --page-panel: rgba(255, 255, 255, 0.78);
+      --page-text: #111418;
+      --page-muted: #5A6370;
+      --page-border: rgba(17, 20, 24, 0.1);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --page-bg: #07090D;
+      --page-panel: rgba(24, 28, 35, 0.78);
+      --page-text: #F4F6FA;
+      --page-muted: #9BA5B4;
+      --page-border: rgba(255, 255, 255, 0.12);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--page-bg);
+      color: var(--page-text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .page-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    .topbar {
+      background: var(--page-panel);
+      border: 1px solid var(--page-border);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.14);
+    }
+
+    .topbar-title {
+      margin: 0 0 2px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .topbar-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--page-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(128, 136, 148, 0.14);
+      border: 1px solid var(--page-border);
+      gap: 3px;
+    }
+
+    .theme-seg-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--page-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-seg-btn.active {
+      background: var(--page-panel);
+      color: var(--page-text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mobile-tab {
+      padding: 11px 10px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--page-panel);
+      border: 1px solid var(--page-border);
+      color: var(--page-muted);
+      text-align: center;
+    }
+
+    .mobile-tab.active {
+      color: var(--page-text);
+      border-color: currentColor;
+      box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.18);
+    }
+
+    .mockups-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      justify-items: center;
+    }
+
+    @media (min-width: 860px) {
+      .mobile-tabs { display: none; }
+      .mockups-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+      .mockup-col {
+        display: flex !important;
+      }
+    }
+
+    .mockup-col {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mockup-col.mobile-hidden {
+      display: none;
+    }
+
+    @media (min-width: 860px) {
+      .mockup-col.mobile-hidden {
+        display: flex;
+      }
+    }
+
+    .mockup-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .mockup-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .mockup-tag {
+      font-size: 12px;
+      color: var(--page-muted);
+    }
+
+    /* ======================== THEME 1: iOS MINIMAL ======================== */
+    .phone-frame.theme-ios {
+      --bg: #F2F4F8;
+      --mesh-1: rgba(0, 113, 227, 0.18);
+      --mesh-2: rgba(120, 174, 232, 0.22);
+      --mesh-3: rgba(217, 83, 38, 0.11);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.84);
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --subtle-bg: rgba(226, 231, 239, 0.65);
+      --text: #111418;
+      --text-muted: #5A6370;
+      --border-glass: rgba(255, 255, 255, 0.84);
+      --border-hairline: rgba(17, 20, 24, 0.09);
+      --spec-top: rgba(255, 255, 255, 0.92);
+      --accent: #0071E3;
+      --accent-soft: rgba(0, 113, 227, 0.12);
+      --accent-text: #FFFFFF;
+      --warm: #D95326;
+      --warm-soft: rgba(217, 83, 38, 0.12);
+      --salad: #17825B;
+      --salad-soft: rgba(23, 130, 91, 0.12);
+      --dock-bg: rgba(18, 22, 28, 0.84);
+      --dock-text: #F8FAFC;
+      --scrim: linear-gradient(to bottom, rgba(17,20,24,0.06) 0%, rgba(17,20,24,0.34) 100%);
+    }
+
+    html[data-theme="dark"] .phone-frame.theme-ios {
+      --bg: #0B0D11;
+      --mesh-1: rgba(59, 158, 255, 0.20);
+      --mesh-2: rgba(88, 128, 204, 0.14);
+      --mesh-3: rgba(235, 118, 76, 0.10);
+      --glass-bg: rgba(28, 32, 38, 0.74);
+      --glass-strong: rgba(26, 30, 36, 0.86);
+      --card-bg: rgba(30, 34, 41, 0.78);
+      --subtle-bg: rgba(48, 54, 64, 0.65);
+      --text: #F5F7FA;
+      --text-muted: #9EA7B5;
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --border-hairline: rgba(255, 255, 255, 0.10);
+      --spec-top: rgba(255, 255, 255, 0.18);
+      --accent: #3B9EFF;
+      --accent-soft: rgba(59, 158, 255, 0.18);
+      --accent-text: #061320;
+      --warm: #F18B65;
+      --warm-soft: rgba(241, 139, 101, 0.16);
+      --salad: #4FD09E;
+      --salad-soft: rgba(79, 208, 158, 0.16);
+      --dock-bg: rgba(242, 245, 249, 0.90);
+      --dock-text: #0D1015;
+      --scrim: linear-gradient(to bottom, rgba(11,13,17,0.22) 0%, rgba(11,13,17,0.72) 100%);
+    }
+
+    /* ======================== THEME 4: MEDITERRANEAN COBALT ======================== */
+    .phone-frame.theme-cobalt {
+      --bg: #F6F4EE;
+      --mesh-1: rgba(29, 78, 216, 0.22);
+      --mesh-2: rgba(14, 165, 233, 0.18);
+      --mesh-3: rgba(245, 158, 11, 0.18);
+      --glass-bg: rgba(255, 254, 250, 0.72);
+      --glass-strong: rgba(255, 254, 251, 0.85);
+      --card-bg: rgba(255, 254, 250, 0.79);
+      --subtle-bg: rgba(235, 230, 218, 0.65);
+      --text: #0F1C36;
+      --text-muted: #4E5B74;
+      --border-glass: rgba(255, 255, 255, 0.82);
+      --border-hairline: rgba(15, 28, 54, 0.10);
+      --spec-top: rgba(255, 255, 255, 0.90);
+      --accent: #1D4ED8;
+      --accent-soft: rgba(29, 78, 216, 0.12);
+      --accent-text: #FFFFFF;
+      --warm: #B4690E;
+      --warm-soft: rgba(180, 105, 14, 0.13);
+      --salad: #0F766E;
+      --salad-soft: rgba(15, 118, 110, 0.12);
+      --dock-bg: rgba(15, 28, 54, 0.86);
+      --dock-text: #F8FAFC;
+      --scrim: linear-gradient(to bottom, rgba(15,28,54,0.08) 0%, rgba(15,28,54,0.38) 100%);
+    }
+
+    html[data-theme="dark"] .phone-frame.theme-cobalt {
+      --bg: #0B1221;
+      --mesh-1: rgba(59, 130, 246, 0.26);
+      --mesh-2: rgba(14, 165, 233, 0.16);
+      --mesh-3: rgba(251, 191, 36, 0.14);
+      --glass-bg: rgba(20, 31, 54, 0.74);
+      --glass-strong: rgba(18, 29, 50, 0.86);
+      --card-bg: rgba(23, 35, 60, 0.78);
+      --subtle-bg: rgba(36, 51, 82, 0.68);
+      --text: #F1F5FB;
+      --text-muted: #9DB0CE;
+      --border-glass: rgba(147, 197, 253, 0.18);
+      --border-hairline: rgba(147, 197, 253, 0.12);
+      --spec-top: rgba(255, 255, 255, 0.18);
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --accent-text: #071327;
+      --warm: #FBBF24;
+      --warm-soft: rgba(251, 191, 36, 0.16);
+      --salad: #2DD4BF;
+      --salad-soft: rgba(45, 212, 191, 0.16);
+      --dock-bg: rgba(238, 244, 255, 0.90);
+      --dock-text: #0B1221;
+      --scrim: linear-gradient(to bottom, rgba(11,18,33,0.22) 0%, rgba(11,18,33,0.75) 100%);
+    }
+
+    /* ======================== MOCKUP SHELL ======================== */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 30px;
+      padding: 12px 12px 14px;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.28);
+      isolation: isolate;
+    }
+
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      inset: -10%;
+      z-index: -1;
+      background:
+        radial-gradient(240px 200px at 14% 12%, var(--mesh-1), transparent 70%),
+        radial-gradient(240px 220px at 88% 26%, var(--mesh-2), transparent 72%),
+        radial-gradient(280px 240px at 46% 86%, var(--mesh-3), transparent 74%);
+      filter: blur(16px);
+      pointer-events: none;
+    }
+
+    .m-hero {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      padding: 58px 10px 10px;
+      margin-bottom: 10px;
+      outline: 1px solid rgba(0, 0, 0, 0.08);
+      outline-offset: -1px;
+    }
+
+    .m-hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .m-hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      display: block;
+    }
+
+    .m-hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: var(--scrim);
+    }
+
+    .m-hero-glass {
+      position: relative;
+      z-index: 1;
+      border-radius: 16px;
+      padding: 13px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border-glass);
+      box-shadow: inset 0 1px 0 var(--spec-top), 0 12px 28px -12px rgba(0,0,0,0.2);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+    }
+
+    .m-hero-title {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .m-hero-sub {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .m-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .m-stat {
+      background: var(--subtle-bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-stat.accent {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
+    }
+
+    .m-stat span {
+      display: block;
+      font-size: 10.5px;
+      opacity: 0.8;
+    }
+
+    .m-stat strong {
+      font-size: 14px;
+    }
+
+    .m-controls {
+      background: var(--glass-bg);
+      border: 1px solid var(--border-glass);
+      box-shadow: inset 0 1px 0 var(--spec-top), 0 10px 26px -14px rgba(0,0,0,0.12);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 18px;
+      padding: 11px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .m-search-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .m-search {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--subtle-bg);
+      border: 1px solid var(--border-hairline);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .m-dice {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--warm-soft);
+      color: var(--warm);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .m-chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .m-chip {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--subtle-bg);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .m-chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .m-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--subtle-bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .m-seg span {
+      height: 28px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .m-seg span.active {
+      background: var(--glass-strong);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .m-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      box-shadow: inset 0 1px 0 var(--spec-top), 0 8px 22px -12px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .m-card.selected {
+      border-color: var(--accent);
+    }
+
+    .m-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .m-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--subtle-bg);
+      color: var(--text-muted);
+    }
+
+    .m-badge.lunch { background: var(--salad-soft); color: var(--salad); }
+    .m-badge.dinner { background: var(--accent-soft); color: var(--accent); }
+    .m-badge.spiced { background: var(--warm-soft); color: var(--warm); }
+
+    .m-card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .m-card-stats {
+      background: var(--subtle-bg);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-card-stats strong { color: var(--accent); }
+
+    .m-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 6px;
+    }
+
+    .m-btn {
+      height: 34px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .m-btn.sec {
+      background: var(--subtle-bg);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .m-btn.pri {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .m-btn.sel {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .m-dock {
+      margin-top: 6px;
+      background: var(--dock-bg);
+      color: var(--dock-text);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 14px 30px -10px rgba(0,0,0,0.35);
+      border-radius: 16px;
+      padding: 8px 9px 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m-dock-info strong {
+      display: block;
+      font-size: 12.5px;
+    }
+
+    .m-dock-info span {
+      display: block;
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .m-dock-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--page-panel);
+      border: 1px solid var(--page-border);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .swatch-list {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+    }
+
+    .swatch-note {
+      font-size: 12px;
+      color: var(--page-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div>
+        <h1 class="topbar-title">Выбор цветовой гаммы</h1>
+        <p class="topbar-sub">Живые Liquid Glass мокапы: iOS Minimal против Средиземноморского Кобальта</p>
+      </div>
+      <div class="topbar-controls">
+        <div class="theme-seg" id="themeSeg">
+          <button type="button" class="theme-seg-btn active" data-set-theme="light">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2"/>
+            </svg>
+            <span>Светлая</span>
+          </button>
+          <button type="button" class="theme-seg-btn" data-set-theme="dark">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/>
+            </svg>
+            <span>Тёмная</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="mobile-tabs" id="mobileTabs">
+      <button type="button" class="mobile-tab active" data-show="ios">1. iOS Minimal</button>
+      <button type="button" class="mobile-tab" data-show="cobalt">4. Кобальт</button>
+    </div>
+
+    <div class="mockups-grid">
+      <!-- ==================== MOCKUP 1: iOS MINIMAL ==================== -->
+      <section class="mockup-col" id="colIos">
+        <div class="mockup-label-row">
+          <h2 class="mockup-name">Вариант 1 — iOS Minimal</h2>
+          <span class="mockup-tag">Жемчуг • Графит • Синий Telegram</span>
+        </div>
+
+        <div class="phone-frame theme-ios">
+          <div class="m-hero">
+            <div class="m-hero-media">
+              <img src="assets/botfather-cover-640x360.png" alt="">
+              <div class="m-hero-scrim"></div>
+            </div>
+            <div class="m-hero-glass">
+              <h3 class="m-hero-title">Калькулятор блюд</h3>
+              <p class="m-hero-sub">60 рецептов на двоих (Д + К): сыры, крупы, бобовые и список покупок.</p>
+              <div class="m-stats">
+                <div class="m-stat"><span>Подходящих</span><strong>60</strong></div>
+                <div class="m-stat"><span>Масштаб</span><strong>1 день</strong></div>
+                <div class="m-stat accent"><span>В списке</span><strong>2</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-controls">
+            <div class="m-search-row">
+              <div class="m-search">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+                <span>Поиск: нут, пармезан, дал...</span>
+              </div>
+              <div class="m-dice">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+                <span>Идея</span>
+              </div>
+            </div>
+            <div class="m-chips">
+              <span class="m-chip active">Все (60)</span>
+              <span class="m-chip">Обед (22)</span>
+              <span class="m-chip">Ужин (24)</span>
+              <span class="m-chip">Салат (14)</span>
+            </div>
+            <div class="m-seg">
+              <span class="active">1 день</span>
+              <span>2 дня ×2</span>
+              <span>3 дня ×3</span>
+            </div>
+          </div>
+
+          <article class="m-card">
+            <div class="m-badges">
+              <span class="m-badge lunch">Обед</span>
+              <span class="m-badge spiced">Пряное</span>
+              <span class="m-badge">30 мин</span>
+            </div>
+            <h4 class="m-card-title">Мягкий индийский дал из красной чечевицы с рисом басмати</h4>
+            <div class="m-card-stats">
+              <span>Белок: <strong>33 г</strong> Д · <strong>23 г</strong> К</span>
+              <span>~640 / 450 ккал</span>
+            </div>
+            <div class="m-actions">
+              <span class="m-btn sec">Рецепт</span>
+              <span class="m-btn pri">+ В покупки</span>
+            </div>
+          </article>
+
+          <article class="m-card selected">
+            <div class="m-badges">
+              <span class="m-badge dinner">Ужин</span>
+              <span class="m-badge">Мягкое</span>
+              <span class="m-badge">25 мин</span>
+            </div>
+            <h4 class="m-card-title">Кремовая полента с пармезаном, спаржей и белой фасолью</h4>
+            <div class="m-card-stats">
+              <span>Белок: <strong>38 г</strong> Д · <strong>27 г</strong> К</span>
+              <span>~665 / 470 ккал</span>
+            </div>
+            <div class="m-actions">
+              <span class="m-btn sec">Рецепт</span>
+              <span class="m-btn sel">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span>В покупках (2д)</span>
+              </span>
+            </div>
+          </article>
+
+          <div class="m-dock">
+            <div class="m-dock-info">
+              <strong>Выбрано 2 блюда</strong>
+              <span>Кремовая полента, Рукола и шпинат</span>
+            </div>
+            <div class="m-dock-btn">Список 2</div>
+          </div>
+        </div>
+
+        <div class="swatches">
+          <div class="swatch-list">
+            <span class="swatch" style="background:#F2F4F8" title="Фон #F2F4F8"></span>
+            <span class="swatch" style="background:#111418" title="Текст #111418"></span>
+            <span class="swatch" style="background:#0071E3" title="Акцент #0071E3"></span>
+            <span class="swatch" style="background:#17825B" title="Обеды #17825B"></span>
+            <span class="swatch" style="background:#D95326" title="Тёплый #D95326"></span>
+          </div>
+          <span class="swatch-note">Нативный вид под iOS / Telegram</span>
+        </div>
+      </section>
+
+      <!-- ==================== MOCKUP 4: MEDITERRANEAN COBALT ==================== -->
+      <section class="mockup-col mobile-hidden" id="colCobalt">
+        <div class="mockup-label-row">
+          <h2 class="mockup-name">Вариант 4 — Средиземноморский Кобальт</h2>
+          <span class="mockup-tag">Тёплый камень • Кобальт • Янтарь</span>
+        </div>
+
+        <div class="phone-frame theme-cobalt">
+          <div class="m-hero">
+            <div class="m-hero-media">
+              <img src="assets/botfather-cover-640x360.png" alt="">
+              <div class="m-hero-scrim"></div>
+            </div>
+            <div class="m-hero-glass">
+              <h3 class="m-hero-title">Калькулятор блюд</h3>
+              <p class="m-hero-sub">60 рецептов на двоих (Д + К): сыры, крупы, бобовые и список покупок.</p>
+              <div class="m-stats">
+                <div class="m-stat"><span>Подходящих</span><strong>60</strong></div>
+                <div class="m-stat"><span>Масштаб</span><strong>1 день</strong></div>
+                <div class="m-stat accent"><span>В списке</span><strong>2</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-controls">
+            <div class="m-search-row">
+              <div class="m-search">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+                <span>Поиск: нут, пармезан, дал...</span>
+              </div>
+              <div class="m-dice">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+                <span>Идея</span>
+              </div>
+            </div>
+            <div class="m-chips">
+              <span class="m-chip active">Все (60)</span>
+              <span class="m-chip">Обед (22)</span>
+              <span class="m-chip">Ужин (24)</span>
+              <span class="m-chip">Салат (14)</span>
+            </div>
+            <div class="m-seg">
+              <span class="active">1 день</span>
+              <span>2 дня ×2</span>
+              <span>3 дня ×3</span>
+            </div>
+          </div>
+
+          <article class="m-card">
+            <div class="m-badges">
+              <span class="m-badge lunch">Обед</span>
+              <span class="m-badge spiced">Пряное</span>
+              <span class="m-badge">30 мин</span>
+            </div>
+            <h4 class="m-card-title">Мягкий индийский дал из красной чечевицы с рисом басмати</h4>
+            <div class="m-card-stats">
+              <span>Белок: <strong>33 г</strong> Д · <strong>23 г</strong> К</span>
+              <span>~640 / 450 ккал</span>
+            </div>
+            <div class="m-actions">
+              <span class="m-btn sec">Рецепт</span>
+              <span class="m-btn pri">+ В покупки</span>
+            </div>
+          </article>
+
+          <article class="m-card selected">
+            <div class="m-badges">
+              <span class="m-badge dinner">Ужин</span>
+              <span class="m-badge">Мягкое</span>
+              <span class="m-badge">25 мин</span>
+            </div>
+            <h4 class="m-card-title">Кремовая полента с пармезаном, спаржей и белой фасолью</h4>
+            <div class="m-card-stats">
+              <span>Белок: <strong>38 г</strong> Д · <strong>27 г</strong> К</span>
+              <span>~665 / 470 ккал</span>
+            </div>
+            <div class="m-actions">
+              <span class="m-btn sec">Рецепт</span>
+              <span class="m-btn sel">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span>В покупках (2д)</span>
+              </span>
+            </div>
+          </article>
+
+          <div class="m-dock">
+            <div class="m-dock-info">
+              <strong>Выбрано 2 блюда</strong>
+              <span>Кремовая полента, Рукола и шпинат</span>
+            </div>
+            <div class="m-dock-btn">Список 2</div>
+          </div>
+        </div>
+
+        <div class="swatches">
+          <div class="swatch-list">
+            <span class="swatch" style="background:#F6F4EE" title="Фон #F6F4EE"></span>
+            <span class="swatch" style="background:#0F1C36" title="Текст #0F1C36"></span>
+            <span class="swatch" style="background:#1D4ED8" title="Акцент #1D4ED8"></span>
+            <span class="swatch" style="background:#0F766E" title="Обеды #0F766E"></span>
+            <span class="swatch" style="background:#B4690E" title="Солнечный #B4690E"></span>
+          </div>
+          <span class="swatch-note">Сочный кобальт + средиземноморский свет</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('themeSeg').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-set-theme]');
+      if (!btn) return;
+      const mode = btn.dataset.setTheme;
+      document.documentElement.setAttribute('data-theme', mode);
+      document.querySelectorAll('#themeSeg .theme-seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.setTheme === mode);
+      });
+    });
+
+    document.getElementById('mobileTabs').addEventListener('click', function (e) {
+      const tab = e.target.closest('[data-show]');
+      if (!tab) return;
+      const which = tab.dataset.show;
+      document.querySelectorAll('#mobileTabs .mobile-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.show === which);
+      });
+      document.getElementById('colIos').classList.toggle('mobile-hidden', which !== 'ios');
+      document.getElementById('colCobalt').classList.toggle('mobile-hidden', which !== 'cobalt');
+    });
+  </script>
+</body>
+</html>
