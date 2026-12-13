@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <!-- Subtle SVG refraction primitive for Liquid Glass highlights -->
@@ -251,12 +251,6 @@
             </svg>
             <span>Скопировать</span>
           </button>
-          <button type="button" class="btn-secondary" id="exportRecipeBtn">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>
-            </svg>
-            <span>Экспорт .txt</span>
-          </button>
           <button type="button" class="btn-secondary" id="shareRecipeBtn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="18" cy="5" r="2.5"/>
@@ -327,15 +321,6 @@
         <div class="shopping-list-wrap" id="shoppingListWrap"></div>
       </div>
       <div class="sheet-footer cart-footer">
-        <button type="button" class="btn-primary" id="shareListBtn">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="18" cy="5" r="2.5"/>
-            <circle cx="6" cy="12" r="2.5"/>
-            <circle cx="18" cy="19" r="2.5"/>
-            <path d="M8.3 10.9l7.4-4.8M8.3 13.1l7.4 4.8"/>
-          </svg>
-          <span>Поделиться списком</span>
-        </button>
         <div class="footer-actions-row">
           <button type="button" class="btn-secondary" id="copyListBtn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -344,11 +329,14 @@
             </svg>
             <span>Скопировать</span>
           </button>
-          <button type="button" class="btn-secondary" id="exportListBtn">
+          <button type="button" class="btn-primary" id="shareListBtn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>
+              <circle cx="18" cy="5" r="2.5"/>
+              <circle cx="6" cy="12" r="2.5"/>
+              <circle cx="18" cy="19" r="2.5"/>
+              <path d="M8.3 10.9l7.4-4.8M8.3 13.1l7.4 4.8"/>
             </svg>
-            <span>Экспорт .txt</span>
+            <span>Поделиться</span>
           </button>
         </div>
         <div class="footer-actions-row footer-actions-muted">
@@ -361,7 +349,7 @@
 
   <div class="toast glass-dock" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

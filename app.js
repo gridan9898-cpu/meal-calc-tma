@@ -447,20 +447,38 @@
   function openModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    const sheet = el.querySelector('.sheet');
+    if (sheet) {
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+    }
+    el.style.backgroundColor = '';
     el.hidden = false;
     el.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    if (tg && typeof tg.disableVerticalSwipes === 'function') {
+      try { tg.disableVerticalSwipes(); } catch (_) {}
+    }
     syncTelegramChrome();
   }
 
   function closeModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
+    const sheet = el.querySelector('.sheet');
+    if (sheet) {
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+    }
+    el.style.backgroundColor = '';
     el.hidden = true;
     el.setAttribute('aria-hidden', 'true');
     if (id === 'recipeModal') state.activeRecipeId = null;
     if (!getTopOpenModal()) {
       document.body.style.overflow = '';
+      if (tg && typeof tg.enableVerticalSwipes === 'function') {
+        try { tg.enableVerticalSwipes(); } catch (_) {}
+      }
     }
     syncTelegramChrome();
   }
@@ -791,24 +809,6 @@
     }
   }
 
-  function downloadTxt(filename, text) {
-    if (!text) {
-      showToast('Нечего экспортировать');
-      return;
-    }
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    haptic('success');
-    showToast(`Скачан ${filename}`);
-  }
-
   async function shareText(title, text) {
     if (!text) {
       showToast('Нечего отправлять');
@@ -973,12 +973,6 @@
       copyText(formatRecipeText(dish, state.days), 'Рецепт скопирован');
     });
 
-    document.getElementById('exportRecipeBtn').addEventListener('click', function () {
-      const dish = getDishById(state.activeRecipeId);
-      if (!dish) return;
-      downloadTxt(`recipe-${dish.id}-${state.days}d.txt`, formatRecipeText(dish, state.days));
-    });
-
     document.getElementById('shareRecipeBtn').addEventListener('click', function () {
       const dish = getDishById(state.activeRecipeId);
       if (!dish) return;
@@ -1092,11 +1086,6 @@
       copyText(formatShoppingListText(), 'Список покупок скопирован');
     });
 
-    document.getElementById('exportListBtn').addEventListener('click', function () {
-      const today = new Date().toISOString().slice(0, 10);
-      downloadTxt(`shopping-list-${today}.txt`, formatShoppingListText());
-    });
-
     document.getElementById('resetChecksBtn').addEventListener('click', function () {
       state.checkedItems = {};
       saveState();
@@ -1127,6 +1116,82 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeTopModal();
+    });
+
+    // Swipe-to-dismiss on modal handle & header
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      const sheet = backdrop.querySelector('.sheet');
+      const handle = backdrop.querySelector('.sheet-handle');
+      const header = backdrop.querySelector('.sheet-header');
+      if (!sheet) return;
+
+      let startY = 0;
+      let lastY = 0;
+      let startTime = 0;
+      let active = false;
+
+      function startDrag(clientY, target) {
+        if (target && target.closest('.btn-close')) return;
+        active = true;
+        startY = clientY;
+        lastY = clientY;
+        startTime = Date.now();
+        sheet.classList.add('dragging');
+      }
+
+      function moveDrag(clientY, ev) {
+        if (!active) return;
+        const dy = Math.max(0, clientY - startY);
+        lastY = clientY;
+        if (dy > 0 && ev && ev.cancelable) ev.preventDefault();
+        sheet.style.transform = `translateY(${dy}px)`;
+        const ratio = Math.max(0.08, 0.48 - (dy / 450) * 0.4);
+        backdrop.style.backgroundColor = `rgba(14, 20, 17, ${ratio.toFixed(3)})`;
+      }
+
+      function endDrag() {
+        if (!active) return;
+        active = false;
+        sheet.classList.remove('dragging');
+        const dy = Math.max(0, lastY - startY);
+        const dt = Math.max(1, Date.now() - startTime);
+        const velocity = dy / dt;
+
+        if (dy > 75 || (velocity > 0.45 && dy > 30)) {
+          sheet.style.transform = 'translateY(100%)';
+          haptic('selection');
+          setTimeout(() => closeModal(backdrop.id), 160);
+        } else {
+          sheet.style.transform = '';
+          backdrop.style.backgroundColor = '';
+        }
+      }
+
+      [handle, header].forEach((zone) => {
+        if (!zone) return;
+        zone.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) startDrag(e.touches[0].clientY, e.target);
+        }, { passive: true });
+        zone.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) moveDrag(e.touches[0].clientY, e);
+        }, { passive: false });
+        zone.addEventListener('touchend', endDrag);
+        zone.addEventListener('touchcancel', endDrag);
+      });
+
+      if (handle) {
+        handle.addEventListener('mousedown', (e) => {
+          startDrag(e.clientY, e.target);
+          const onMove = (ev) => moveDrag(ev.clientY, ev);
+          const onUp = () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            endDrag();
+          };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        });
+      }
     });
   }
 

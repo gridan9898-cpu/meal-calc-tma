@@ -1006,6 +1006,13 @@ input:focus-visible {
   flex-direction: column;
   overflow: hidden;
   animation: sheet-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-property: transform;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet.dragging {
+  transition: none !important;
 }
 
 @media (min-width: 640px) {
@@ -1020,12 +1027,21 @@ input:focus-visible {
 }
 
 .sheet-handle {
-  width: 40px;
-  height: 4px;
+  position: relative;
+  width: 44px;
+  height: 5px;
   border-radius: 999px;
   background: var(--border-hairline);
-  margin: 9px auto 2px;
+  margin: 10px auto 4px;
   flex: 0 0 auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet-handle::after {
+  content: "";
+  position: absolute;
+  inset: -12px -48px;
 }
 
 .sheet-header {
@@ -1035,6 +1051,7 @@ input:focus-visible {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+  touch-action: none;
 }
 
 .sheet-badges {
@@ -1111,6 +1128,10 @@ input:focus-visible {
 
 .footer-actions-row > button {
   flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .btn-primary,
