@@ -1110,10 +1110,32 @@
     formatRecipeText
   };
 
+  function syncMealCounts() {
+    const counts = {
+      all: DISHES.length,
+      lunch: DISHES.filter((d) => d.meal === 'lunch').length,
+      dinner: DISHES.filter((d) => d.meal === 'dinner').length,
+      salad: DISHES.filter((d) => d.meal === 'salad').length
+    };
+    const labels = {
+      all: 'Все',
+      lunch: 'Обед',
+      dinner: 'Ужин',
+      salad: 'Салат'
+    };
+    document.querySelectorAll('#mealFilter .chip').forEach((btn) => {
+      const val = btn.dataset.value;
+      if (counts[val] !== undefined) {
+        btn.textContent = `${labels[val]} (${counts[val]})`;
+      }
+    });
+  }
+
   loadState();
   applyTheme();
   initTelegram();
   bindEvents();
+  syncMealCounts();
   syncControlsUI();
   renderCatalog();
 })();

@@ -38,6 +38,12 @@ STOP_PATTERNS = [
     r"\bминдал\w*",
     r"\bкешью\b",
     r"\bфундук\w*",
+    r"\bарахис\w*",
+    r"\bфисташ\w*",
+    r"\bячнев\w*",
+    r"\bтемпе\b",
+    r"\bкревет\w*",
+    r"\bморепродукт\w*",
     r"\bчили\b",
 ]
 
@@ -74,9 +80,9 @@ def main():
     dinners = [d for d in dishes if d["meal"] == "dinner"]
     salads = [d for d in dishes if d["meal"] == "salad"]
 
-    if len(lunches) != 12 or len(dinners) != 12 or len(salads) != 8 or len(dishes) != 32:
+    if len(lunches) != 22 or len(dinners) != 24 or len(salads) != 14 or len(dishes) != 60:
         errors.append(
-            f"Expected 12 lunches, 12 dinners, 8 salads (total 32); got {len(lunches)}/{len(dinners)}/{len(salads)} ({len(dishes)})"
+            f"Expected 22 lunches, 24 dinners, 14 salads (total 60); got {len(lunches)}/{len(dinners)}/{len(salads)} ({len(dishes)})"
         )
 
     seen_ids = set()
