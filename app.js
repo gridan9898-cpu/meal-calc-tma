@@ -95,13 +95,13 @@
     const theme = resolveTheme();
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#111513' : '#F4EFE6');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0E131D' : '#F6F4EE');
     const toggleBtn = document.getElementById('themeToggle');
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     if (tg) {
       try {
-        tg.setHeaderColor(theme === 'dark' ? '#111513' : '#F4EFE6');
-        tg.setBackgroundColor(theme === 'dark' ? '#111513' : '#F4EFE6');
+        tg.setHeaderColor(theme === 'dark' ? '#0E131D' : '#F6F4EE');
+        tg.setBackgroundColor(theme === 'dark' ? '#0E131D' : '#F6F4EE');
       } catch (_) {}
     }
   }
