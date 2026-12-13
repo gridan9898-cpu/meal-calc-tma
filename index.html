@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FAF7F2">
+  <meta name="theme-color" content="#F4EFE6">
   <title>Калькулятор блюд и покупок — на двоих</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,42 +12,75 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Subtle SVG refraction primitive for Liquid Glass highlights -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="glass-refract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
   <div class="app-shell">
     <header class="hero">
-      <div class="hero-top">
-        <span class="hero-kicker">Кухня на двоих • Д + К</span>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Переключить тему">
-          <span class="theme-icon" id="themeIcon">◐</span>
-        </button>
+      <div class="hero-media" aria-hidden="true">
+        <img src="assets/botfather-cover-640x360.png" alt="" loading="eager" decoding="async">
+        <div class="hero-scrim"></div>
       </div>
-      <h1 class="hero-title">Калькулятор блюд</h1>
-      <p class="hero-sub">60 проверенных рецептов: разные сыры, 12 видов круп и бобовых, сезонные овощи и умный список покупок.</p>
 
-      <div class="summary-strip" id="summaryStrip">
-        <div class="summary-pill">
-          <span class="summary-label">Подходящих</span>
-          <strong class="summary-val" id="matchCount">60</strong>
+      <div class="hero-glass glass-strong">
+        <div class="hero-head-row">
+          <h1 class="hero-title">Калькулятор блюд</h1>
+          <button type="button" class="theme-toggle glass-btn" id="themeToggle" aria-label="Переключить тему" title="Переключить тему">
+            <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+            </svg>
+            <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6z"/>
+            </svg>
+          </button>
         </div>
-        <div class="summary-pill">
-          <span class="summary-label">Масштаб</span>
-          <strong class="summary-val" id="scaleLabel">1 день</strong>
-        </div>
-        <div class="summary-pill summary-pill-accent">
-          <span class="summary-label">В списке покупок</span>
-          <strong class="summary-val" id="cartCount">0</strong>
+
+        <p class="hero-sub">60 рецептов на двоих (Д + К): разные сыры, 12 видов круп и бобовых, сезонные овощи и умный список покупок.</p>
+
+        <div class="summary-strip" id="summaryStrip">
+          <div class="summary-pill">
+            <span class="summary-label">Подходящих</span>
+            <strong class="summary-val" id="matchCount">60</strong>
+          </div>
+          <div class="summary-pill">
+            <span class="summary-label">Масштаб</span>
+            <strong class="summary-val" id="scaleLabel">1 день</strong>
+          </div>
+          <div class="summary-pill summary-pill-accent">
+            <span class="summary-label">В списке</span>
+            <strong class="summary-val" id="cartCount">0</strong>
+          </div>
         </div>
       </div>
     </header>
 
-    <section class="controls" aria-label="Фильтры калькулятора">
+    <section class="controls glass" aria-label="Фильтры калькулятора">
       <div class="search-row">
         <label class="search-box" for="searchInput">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <input type="search" id="searchInput" placeholder="Поиск: нут, киноа, тыква, дал..." autocomplete="off">
-          <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>×</button>
+          <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.6-3.6"/>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Поиск: нут, пармезан, спаржа, дал..." autocomplete="off">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
         </label>
-        <button type="button" class="btn-dice" id="randomBtn" title="Случайное подходящее блюдо">
-          <span aria-hidden="true">🎲</span>
+        <button type="button" class="btn-dice glass-tint" id="randomBtn" title="Случайное подходящее блюдо">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/>
+            <path d="M19 16l.8 2 .2.2 2 .8-2 .8-.2.2-.8 2-.8-2-.2-.2-2-.8 2-.8.2-.2.8-2z"/>
+          </svg>
           <span>Идея</span>
         </button>
       </div>
@@ -112,8 +145,13 @@
 
       <div class="product-filter-bar">
         <button type="button" class="btn-products" id="openProductsBtn">
+          <span class="btn-products-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M4 7h16M7 12h10M10 17h4"/>
+            </svg>
+          </span>
           <span class="btn-products-main">
-            <span class="btn-products-title">Продукты: хочу с… / без…</span>
+            <span class="btn-products-title">Продукты: хочу с… / точно без…</span>
             <span class="btn-products-sub" id="productsSummary">Все разрешённые продукты</span>
           </span>
           <span class="badge-count" id="productsBadge" hidden>0</span>
@@ -129,7 +167,7 @@
 
       <div class="dish-grid" id="dishGrid"></div>
 
-      <div class="empty-state" id="emptyState" hidden>
+      <div class="empty-state glass" id="emptyState" hidden>
         <p class="empty-title">Под такие параметры ничего не нашлось</p>
         <p class="empty-text">Попробуй ослабить часть фильтров или убрать конфликтующие продукты.</p>
         <button type="button" class="btn-primary" id="emptyResetBtn">Сбросить фильтры</button>
@@ -137,13 +175,17 @@
     </main>
   </div>
 
-  <!-- Sticky bottom bar for browser / fallback when MainButton not visible -->
-  <div class="sticky-cart-bar" id="stickyCartBar">
+  <!-- Floating Liquid Glass Bottom Dock -->
+  <div class="sticky-cart-bar glass-dock" id="stickyCartBar">
     <div class="sticky-cart-info">
       <strong id="stickyCartTitle">Список покупок пуст</strong>
       <span id="stickyCartSub">Отметь нужные блюда кнопкой «+ В покупки»</span>
     </div>
     <button type="button" class="btn-cart-open" id="openCartBtn">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 7h12l-1 13H7L6 7z"/>
+        <path d="M9 7V5.5a3 3 0 0 1 6 0V7"/>
+      </svg>
       <span>Список</span>
       <span class="cart-pill" id="stickyCartPill">0</span>
     </button>
@@ -151,11 +193,15 @@
 
   <!-- Modal: Recipe -->
   <div class="modal-backdrop" id="recipeModal" hidden aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
+    <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
         <div class="sheet-badges" id="recipeBadges"></div>
-        <button type="button" class="btn-close" data-close="recipeModal" aria-label="Закрыть">×</button>
+        <button type="button" class="btn-close" data-close="recipeModal" aria-label="Закрыть">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
       </div>
       <div class="sheet-body" id="recipeBody">
         <h2 class="recipe-title" id="recipeTitle"></h2>
@@ -198,9 +244,28 @@
       <div class="sheet-footer recipe-footer">
         <button type="button" class="btn-primary" id="recipeToggleCartBtn">+ В список покупок</button>
         <div class="footer-actions-row">
-          <button type="button" class="btn-secondary" id="copyRecipeBtn">Скопировать рецепт</button>
-          <button type="button" class="btn-secondary" id="exportRecipeBtn">Экспорт .txt</button>
-          <button type="button" class="btn-secondary" id="shareRecipeBtn" hidden>Поделиться</button>
+          <button type="button" class="btn-secondary" id="copyRecipeBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Скопировать</span>
+          </button>
+          <button type="button" class="btn-secondary" id="exportRecipeBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>
+            </svg>
+            <span>Экспорт .txt</span>
+          </button>
+          <button type="button" class="btn-secondary" id="shareRecipeBtn" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="18" cy="5" r="2.5"/>
+              <circle cx="6" cy="12" r="2.5"/>
+              <circle cx="18" cy="19" r="2.5"/>
+              <path d="M8.3 10.9l7.4-4.8M8.3 13.1l7.4 4.8"/>
+            </svg>
+            <span>Поделиться</span>
+          </button>
         </div>
       </div>
     </div>
@@ -208,14 +273,18 @@
 
   <!-- Modal: Product Include / Exclude -->
   <div class="modal-backdrop" id="productsModal" hidden aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="productsModalTitle">
+    <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="productsModalTitle">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
         <div>
           <h2 class="sheet-title" id="productsModalTitle">Фильтр по продуктам</h2>
           <p class="sheet-desc">Выбирай желаемые и нежелательные продукты</p>
         </div>
-        <button type="button" class="btn-close" data-close="productsModal" aria-label="Закрыть">×</button>
+        <button type="button" class="btn-close" data-close="productsModal" aria-label="Закрыть">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
       </div>
       <div class="mode-tabs">
         <button type="button" class="mode-tab active" data-mode="include">Хочу с… (<span id="incTabCount">0</span>)</button>
@@ -231,14 +300,18 @@
 
   <!-- Modal: Shopping List -->
   <div class="modal-backdrop" id="cartModal" hidden aria-hidden="true">
-    <div class="sheet sheet-tall" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="sheet sheet-tall glass-strong" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
         <div>
           <h2 class="sheet-title" id="cartModalTitle">Список покупок</h2>
           <p class="sheet-desc" id="cartModalDesc">Суммирует граммовки выбранных блюд</p>
         </div>
-        <button type="button" class="btn-close" data-close="cartModal" aria-label="Закрыть">×</button>
+        <button type="button" class="btn-close" data-close="cartModal" aria-label="Закрыть">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
       </div>
       <div class="sheet-body" id="cartBody">
         <div class="selected-dishes-box" id="selectedDishesBox"></div>
@@ -255,8 +328,19 @@
       </div>
       <div class="sheet-footer cart-footer">
         <div class="footer-actions-row">
-          <button type="button" class="btn-primary" id="copyListBtn">Скопировать список</button>
-          <button type="button" class="btn-secondary" id="exportListBtn">Экспорт .txt</button>
+          <button type="button" class="btn-primary" id="copyListBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Скопировать список</span>
+          </button>
+          <button type="button" class="btn-secondary" id="exportListBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>
+            </svg>
+            <span>Экспорт .txt</span>
+          </button>
         </div>
         <div class="footer-actions-row footer-actions-muted">
           <button type="button" class="btn-ghost" id="resetChecksBtn">Сбросить галочки</button>
@@ -266,7 +350,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="toast glass-dock" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

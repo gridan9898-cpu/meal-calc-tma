@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = 'meal_calc_tma_v1';
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  const CHECK_SVG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   const MEAL_LABELS = {
     lunch: 'Обед',
@@ -94,13 +95,13 @@
     const theme = resolveTheme();
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#151816' : '#FAF7F2');
-    const icon = document.getElementById('themeIcon');
-    if (icon) icon.textContent = theme === 'dark' ? '☀' : '☾';
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#111513' : '#F4EFE6');
+    const toggleBtn = document.getElementById('themeToggle');
+    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     if (tg) {
       try {
-        tg.setHeaderColor(theme === 'dark' ? '#151816' : '#FAF7F2');
-        tg.setBackgroundColor(theme === 'dark' ? '#151816' : '#FAF7F2');
+        tg.setHeaderColor(theme === 'dark' ? '#111513' : '#F4EFE6');
+        tg.setBackgroundColor(theme === 'dark' ? '#111513' : '#F4EFE6');
       } catch (_) {}
     }
   }
@@ -375,7 +376,7 @@
               <div class="dish-actions">
                 <button type="button" class="btn-card-recipe" data-action="recipe" data-id="${dish.id}">Рецепт</button>
                 <button type="button" class="btn-card-cart ${isInCart ? 'active' : ''}" data-action="toggle-cart" data-id="${dish.id}">
-                  ${isInCart ? `✓ В покупках (${inCartDays}д)` : '+ В покупки'}
+                  ${isInCart ? `${CHECK_SVG}<span>В покупках (${inCartDays}д)</span>` : '+ В покупки'}
                 </button>
               </div>
             </article>
@@ -540,8 +541,8 @@
     const btn = document.getElementById('recipeToggleCartBtn');
     if (!btn || !state.activeRecipeId) return;
     const inCart = Boolean(state.cart[state.activeRecipeId]);
-    btn.textContent = inCart
-      ? `✓ В списке покупок (${state.cart[state.activeRecipeId]}д) — убрать`
+    btn.innerHTML = inCart
+      ? `${CHECK_SVG}<span>В списке покупок (${state.cart[state.activeRecipeId]}д) — убрать</span>`
       : `+ Добавить в список покупок (${daysWord(state.days)})`;
   }
 
