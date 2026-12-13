@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <!-- Subtle SVG refraction primitive for Liquid Glass highlights -->
@@ -257,7 +257,7 @@
             </svg>
             <span>Экспорт .txt</span>
           </button>
-          <button type="button" class="btn-secondary" id="shareRecipeBtn" hidden>
+          <button type="button" class="btn-secondary" id="shareRecipeBtn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="18" cy="5" r="2.5"/>
               <circle cx="6" cy="12" r="2.5"/>
@@ -327,13 +327,22 @@
         <div class="shopping-list-wrap" id="shoppingListWrap"></div>
       </div>
       <div class="sheet-footer cart-footer">
+        <button type="button" class="btn-primary" id="shareListBtn">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.5"/>
+            <circle cx="6" cy="12" r="2.5"/>
+            <circle cx="18" cy="19" r="2.5"/>
+            <path d="M8.3 10.9l7.4-4.8M8.3 13.1l7.4 4.8"/>
+          </svg>
+          <span>Поделиться списком</span>
+        </button>
         <div class="footer-actions-row">
-          <button type="button" class="btn-primary" id="copyListBtn">
+          <button type="button" class="btn-secondary" id="copyListBtn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="9" y="9" width="11" height="11" rx="2"/>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
-            <span>Скопировать список</span>
+            <span>Скопировать</span>
           </button>
           <button type="button" class="btn-secondary" id="exportListBtn">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -352,7 +361,7 @@
 
   <div class="toast glass-dock" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

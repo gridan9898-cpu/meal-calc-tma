@@ -531,9 +531,6 @@
       tipEl.hidden = true;
     }
 
-    const shareBtn = document.getElementById('shareRecipeBtn');
-    shareBtn.hidden = !navigator.share;
-
     syncRecipeCartButton();
   }
 
@@ -812,6 +809,37 @@
     showToast(`Скачан ${filename}`);
   }
 
+  async function shareText(title, text) {
+    if (!text) {
+      showToast('Нечего отправлять');
+      return;
+    }
+    if (tg && typeof tg.openTelegramLink === 'function' && tg.initData && text.length <= 3500) {
+      try {
+        tg.openTelegramLink('https://t.me/share/url?url=&text=' + encodeURIComponent(text));
+        haptic('success');
+        return;
+      } catch (_) {}
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
+        haptic('success');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (text.length <= 3500) {
+      try {
+        window.open('https://t.me/share/url?url=&text=' + encodeURIComponent(text), '_blank', 'noopener');
+      } catch (_) {}
+      await copyText(text, 'Открыта отправка в Telegram (и скопировано)');
+      return;
+    }
+    await copyText(text, 'Список скопирован — вставь в чат');
+  }
+
   // ---------- Event Binding ----------
   function bindEvents() {
     document.getElementById('themeToggle').addEventListener('click', function () {
@@ -951,15 +979,10 @@
       downloadTxt(`recipe-${dish.id}-${state.days}d.txt`, formatRecipeText(dish, state.days));
     });
 
-    document.getElementById('shareRecipeBtn').addEventListener('click', async function () {
+    document.getElementById('shareRecipeBtn').addEventListener('click', function () {
       const dish = getDishById(state.activeRecipeId);
-      if (!dish || !navigator.share) return;
-      try {
-        await navigator.share({
-          title: dish.title,
-          text: formatRecipeText(dish, state.days)
-        });
-      } catch (_) {}
+      if (!dish) return;
+      shareText(dish.title, formatRecipeText(dish, state.days));
     });
 
     // Products Modal events
@@ -1059,6 +1082,10 @@
       saveState();
       cb.closest('.shop-item').classList.toggle('checked', cb.checked);
       haptic('selection');
+    });
+
+    document.getElementById('shareListBtn').addEventListener('click', function () {
+      shareText('Список покупок', formatShoppingListText());
     });
 
     document.getElementById('copyListBtn').addEventListener('click', function () {
