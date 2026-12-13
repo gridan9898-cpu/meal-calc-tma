@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>Калькулятор блюд и покупок — на двоих</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="hero-kicker">Кухня на двоих • Д + К</span>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Переключить тему">
+          <span class="theme-icon" id="themeIcon">◐</span>
+        </button>
+      </div>
+      <h1 class="hero-title">Калькулятор блюд</h1>
+      <p class="hero-sub">32 проверенных рецепта: щадящая готовка, точные граммы на двоих и умный список покупок.</p>
+
+      <div class="summary-strip" id="summaryStrip">
+        <div class="summary-pill">
+          <span class="summary-label">Подходящих</span>
+          <strong class="summary-val" id="matchCount">32</strong>
+        </div>
+        <div class="summary-pill">
+          <span class="summary-label">Масштаб</span>
+          <strong class="summary-val" id="scaleLabel">1 день</strong>
+        </div>
+        <div class="summary-pill summary-pill-accent">
+          <span class="summary-label">В списке покупок</span>
+          <strong class="summary-val" id="cartCount">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Фильтры калькулятора">
+      <div class="search-row">
+        <label class="search-box" for="searchInput">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="searchInput" placeholder="Поиск: нут, киноа, тыква, дал..." autocomplete="off">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>×</button>
+        </label>
+        <button type="button" class="btn-dice" id="randomBtn" title="Случайное подходящее блюдо">
+          <span aria-hidden="true">🎲</span>
+          <span>Идея</span>
+        </button>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-row-head">
+          <span class="filter-label">Приём пищи</span>
+          <button type="button" class="link-reset" id="resetFiltersBtn" hidden>Сбросить всё</button>
+        </div>
+        <div class="chip-scroll" id="mealFilter">
+          <button type="button" class="chip active" data-value="all">Все (32)</button>
+          <button type="button" class="chip" data-value="lunch">Обед (12)</button>
+          <button type="button" class="chip" data-value="dinner">Ужин (12)</button>
+          <button type="button" class="chip" data-value="salad">Салат (8)</button>
+        </div>
+      </div>
+
+      <div class="filter-two-col">
+        <div class="filter-group">
+          <span class="filter-label">Порции на сколько дней</span>
+          <div class="segmented" id="daysFilter">
+            <button type="button" class="seg-btn active" data-days="1">1 день</button>
+            <button type="button" class="seg-btn" data-days="2">2 дня ×2</button>
+            <button type="button" class="seg-btn" data-days="3">3 дня ×3</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Вкус</span>
+          <div class="segmented" id="flavorFilter">
+            <button type="button" class="seg-btn active" data-value="all">Любой</button>
+            <button type="button" class="seg-btn" data-value="mild">Мягкое</button>
+            <button type="button" class="seg-btn" data-value="spiced">Пряное</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Формат</span>
+        <div class="chip-scroll" id="formatFilter">
+          <button type="button" class="chip active" data-value="all">Любой</button>
+          <button type="button" class="chip" data-value="hot">Горячее</button>
+          <button type="button" class="chip" data-value="soup">Суп</button>
+          <button type="button" class="chip" data-value="bowl">Боул</button>
+          <button type="button" class="chip" data-value="salad">Салат</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Время и способ</span>
+        <div class="chip-scroll" id="extraFilter">
+          <button type="button" class="chip active" data-filter="time" data-value="all">Любое время</button>
+          <button type="button" class="chip" data-filter="time" data-value="fast">≤ 25 мин</button>
+          <button type="button" class="chip" data-filter="time" data-value="slow">30–45 мин</button>
+          <span class="chip-divider" aria-hidden="true"></span>
+          <button type="button" class="chip" data-filter="method" data-value="onepot">1 кастрюля</button>
+          <button type="button" class="chip" data-filter="method" data-value="pan">Сковорода</button>
+          <button type="button" class="chip" data-filter="method" data-value="oven">Духовка</button>
+          <button type="button" class="chip" data-filter="method" data-value="nocook">Без варки</button>
+        </div>
+      </div>
+
+      <div class="product-filter-bar">
+        <button type="button" class="btn-products" id="openProductsBtn">
+          <span class="btn-products-main">
+            <span class="btn-products-title">Продукты: хочу с… / без…</span>
+            <span class="btn-products-sub" id="productsSummary">Все разрешённые продукты</span>
+          </span>
+          <span class="badge-count" id="productsBadge" hidden>0</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="catalog-section">
+      <div class="catalog-head">
+        <h2 class="section-title" id="resultsHeading">Подходящие блюда (32)</h2>
+        <span class="portion-hint" id="portionHint">Граммы на двоих ×1</span>
+      </div>
+
+      <div class="dish-grid" id="dishGrid"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <p class="empty-title">Под такие параметры ничего не нашлось</p>
+        <p class="empty-text">Попробуй ослабить часть фильтров или убрать конфликтующие продукты.</p>
+        <button type="button" class="btn-primary" id="emptyResetBtn">Сбросить фильтры</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Sticky bottom bar for browser / fallback when MainButton not visible -->
+  <div class="sticky-cart-bar" id="stickyCartBar">
+    <div class="sticky-cart-info">
+      <strong id="stickyCartTitle">Список покупок пуст</strong>
+      <span id="stickyCartSub">Отметь нужные блюда кнопкой «+ В покупки»</span>
+    </div>
+    <button type="button" class="btn-cart-open" id="openCartBtn">
+      <span>Список</span>
+      <span class="cart-pill" id="stickyCartPill">0</span>
+    </button>
+  </div>
+
+  <!-- Modal: Recipe -->
+  <div class="modal-backdrop" id="recipeModal" hidden aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div class="sheet-badges" id="recipeBadges"></div>
+        <button type="button" class="btn-close" data-close="recipeModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body" id="recipeBody">
+        <h2 class="recipe-title" id="recipeTitle"></h2>
+        <p class="recipe-subtitle" id="recipeSubtitle"></p>
+
+        <div class="recipe-macros" id="recipeMacros"></div>
+
+        <div class="recipe-scale-row">
+          <span class="filter-label">Готовим на сколько дней:</span>
+          <div class="segmented" id="recipeDaysSeg">
+            <button type="button" class="seg-btn" data-days="1">1 день</button>
+            <button type="button" class="seg-btn" data-days="2">2 дня ×2</button>
+            <button type="button" class="seg-btn" data-days="3">3 дня ×3</button>
+          </div>
+        </div>
+
+        <div class="recipe-block">
+          <h3 class="block-title">Ингредиенты <span id="recipeIngLabel">на двоих (1 день)</span></h3>
+          <div class="ing-table-wrap">
+            <table class="ing-table">
+              <thead>
+                <tr>
+                  <th>Продукт</th>
+                  <th>Всего</th>
+                  <th>Д + К</th>
+                </tr>
+              </thead>
+              <tbody id="recipeIngBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="recipe-block">
+          <h3 class="block-title">Приготовление</h3>
+          <ol class="steps-list" id="recipeSteps"></ol>
+        </div>
+
+        <div class="recipe-tip" id="recipeTip" hidden></div>
+      </div>
+      <div class="sheet-footer recipe-footer">
+        <button type="button" class="btn-primary" id="recipeToggleCartBtn">+ В список покупок</button>
+        <div class="footer-actions-row">
+          <button type="button" class="btn-secondary" id="copyRecipeBtn">Скопировать рецепт</button>
+          <button type="button" class="btn-secondary" id="exportRecipeBtn">Экспорт .txt</button>
+          <button type="button" class="btn-secondary" id="shareRecipeBtn" hidden>Поделиться</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Product Include / Exclude -->
+  <div class="modal-backdrop" id="productsModal" hidden aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="productsModalTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="productsModalTitle">Фильтр по продуктам</h2>
+          <p class="sheet-desc">Выбирай желаемые и нежелательные продукты</p>
+        </div>
+        <button type="button" class="btn-close" data-close="productsModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-mode="include">Хочу с… (<span id="incTabCount">0</span>)</button>
+        <button type="button" class="mode-tab" data-mode="exclude">Точно без… (<span id="excTabCount">0</span>)</button>
+      </div>
+      <div class="sheet-body" id="productsSheetBody"></div>
+      <div class="sheet-footer products-footer">
+        <button type="button" class="btn-secondary" id="clearProductsBtn">Очистить выбор</button>
+        <button type="button" class="btn-primary" id="applyProductsBtn">Показать блюда</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Shopping List -->
+  <div class="modal-backdrop" id="cartModal" hidden aria-hidden="true">
+    <div class="sheet sheet-tall" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="cartModalTitle">Список покупок</h2>
+          <p class="sheet-desc" id="cartModalDesc">Суммирует граммовки выбранных блюд</p>
+        </div>
+        <button type="button" class="btn-close" data-close="cartModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body" id="cartBody">
+        <div class="selected-dishes-box" id="selectedDishesBox"></div>
+
+        <label class="base-basket-toggle">
+          <input type="checkbox" id="includeBaseCheckbox" checked>
+          <span>
+            <strong>Добавить базовую корзину на неделю</strong>
+            <small>Яйца, твёрдый сыр, растительное молоко с кальцием, протеин, йогурт, овсянка, масла и специи</small>
+          </span>
+        </label>
+
+        <div class="shopping-list-wrap" id="shoppingListWrap"></div>
+      </div>
+      <div class="sheet-footer cart-footer">
+        <div class="footer-actions-row">
+          <button type="button" class="btn-primary" id="copyListBtn">Скопировать список</button>
+          <button type="button" class="btn-secondary" id="exportListBtn">Экспорт .txt</button>
+        </div>
+        <div class="footer-actions-row footer-actions-muted">
+          <button type="button" class="btn-ghost" id="resetChecksBtn">Сбросить галочки</button>
+          <button type="button" class="btn-ghost btn-danger-ghost" id="clearCartBtn">Очистить блюда</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
